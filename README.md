@@ -1,0 +1,100 @@
+# ItemWeightTweaker
+
+Tired of hauling a pack that weighs more than you do? ItemWeightTweaker is here to help!
+
+ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you carry, vanilla and modded alike. Set a weight for whole categories in Mod Settings, or fine-tune any single item right from the inventory screen. Weights can go as low as 25% of normal, so there is still a reason to think about what you carry. (Unless you turn on Physics Is Optional, which allows 0%.)
+
+![ItemWeightTweaker in game](images/ItemWeightTweakerInGame.jpg)
+
+## Features
+
+- Scales item weight between 25% and 100% of normal, for vanilla and modded items.
+- Category sliders in Mod Settings: Food, First Aid, Fire Starting, Tools, Materials and Other.
+- An **Edit Weight** button on the inventory screen (above the item description) for the selected item. It opens a popup with:
+  - a 25-100% slider in 5% steps;
+  - the item's normal weight and its new weight;
+  - **Category** (go back to the category setting), **Set to 100%** and **Close** buttons.
+- A per-item setting always wins over its category setting. The button shows the current percentage when an item is lighter than normal, for example `Edit Weight (60%)`.
+- The inventory total and encumbrance update live while you drag the slider and when you confirm Mod Settings.
+- Per-item settings are global, so they apply to every save.
+- The game's stored item weight is never changed. Saves, calories, cooking and harvesting still use the real mass, and turning the mod off restores normal weights straight away.
+- Meat, fish and harvested items (hides, guts and so on) are scaled like any other item.
+- A loaded rifle or revolver is scaled together with the rounds inside it.
+
+![Edit Weight popup on the inventory screen](images/ItemWeightTweakerInGame1.jpg)
+
+### What is never changed
+
+- **Clothing and accessories** (tool belt, crampons and other worn items). Use [Clothing Tweaker 2](https://github.com/HAHAYOUDEAD/ClothingTweaker2) for those.
+- **Liquid, fuel and powder containers** (water bottles, jerry cans, insulated flasks, kerosene lamps, whale oil heaters, spray paint, gunpowder and similar), since their weight includes what is inside.
+- **Placeable decorations.**
+
+### Which category an item uses
+
+Some items belong to more than one category (sticks, for example, are both Fire Starting and Materials). Only one category applies, checked in this order: **Food, First Aid, Fire Starting, Tools, Materials, Other**. The first match wins. The Edit Weight popup shows which category an item is using.
+
+## Settings
+
+Open Options > Mod Settings > Item Weight Tweaker.
+
+![Item Weight Tweaker in Mod Settings](images/ItemWeightTweakerSettings.jpg)
+
+- **Enabled** (default on): when off, every item uses its normal weight and the Edit Weight button is hidden. Your per-item settings are kept.
+- **Physics Is Optional** (default off): lets the weight sliders go all the way to 0%. You know what you did... Turning it on keeps your category values and lets them go down to 0%. Turning it off raises any category below 25% back to 25%. Per-item settings below 25% are kept when you turn it off, but apply as 25% until you turn it back on.
+- **Food**, **First Aid**, **Fire Starting**, **Tools**, **Materials**, **Other** (default 100%): weight of each category as a percentage of normal, from 25% to 100% in 5% steps.
+- **Debug logging** (default off): writes override changes, saves and loads, and inventory total corrections to the MelonLoader log.
+
+### Where settings are stored
+
+- Mod Settings values: `Mods\ItemWeightTweaker\ItemWeightTweaker.json`, created by ModSettings next to the DLL.
+- Per-item weights from the Edit Weight popup: `UserData\ItemWeightTweaker\overrides.json` in your game folder. It is a plain list of item names and percentages, for example `"GEAR_Hatchet": 60`. Delete it to reset every item to its category setting.
+
+## Requirements
+
+- The Long Dark (tested on v2.60)
+- MelonLoader v0.7.2
+- ModSettings
+
+## Installation
+
+1. Install MelonLoader v0.7.2 for The Long Dark if you have not already.
+2. Install ModSettings if you have not already.
+3. Copy the `ItemWeightTweaker` folder into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`), so it looks like this:
+
+   ```
+   TheLongDark
+   └── Mods
+       └── ItemWeightTweaker
+           ├── ItemWeightTweaker.dll
+           └── manifest.json
+   ```
+
+   MelonLoader only loads a mod in a subfolder when `manifest.json` is next to the DLL, so keep both files together.
+4. Launch the game.
+
+## Credits
+
+- Hinterland Studio for creating this amazing game
+- [Clothing Tweaker 2](https://github.com/HAHAYOUDEAD/ClothingTweaker2) for the idea of an in-inventory edit button
+- Other TLD modders for inspiration and reference materials
+- The TLD Modding Discord server for guidance, testing, and feedback
+- Modding Framework and Libraries: MelonLoader, Harmony (HarmonyLib), Il2CppInterop, and ModSettings
+
+## Building from Source
+
+1. Clone or open the project in Visual Studio / .NET SDK targeting `net6.0`.
+2. Update `TLDPath` in `src/ItemWeightTweaker/ItemWeightTweaker.csproj` to point to your The Long Dark installation directory (currently set to `E:\SteamLibrary\steamapps\common\TheLongDark`).
+3. Build the project so references from `$(TLDPath)\MelonLoader\net6\*.dll` and `$(TLDPath)\MelonLoader\Il2CppAssemblies\*.dll` resolve, along with `$(TLDPath)\Mods\ModSettings.dll`.
+4. On a successful build, `BuildActions.targets` copies `ItemWeightTweaker.dll` and `manifest.json` into `Mods\ItemWeightTweaker\` automatically.
+
+## Issues
+
+If you encounter any, please report them on the [GitHub Issues](https://github.com/leatherneck6017/TLD-ItemWeightTweaker/issues) page or contact me directly on the [TLD Modding Discord](https://discord.gg/tldmodding) (@leatherneck6017).
+
+## AI Disclaimer
+
+AI tools were consulted during the development of this mod as part of my learning process for exploring The Long Dark's IL2CPP APIs and troubleshooting. All code was tested and verified in-game.
+
+## License
+
+This project is open source and available under the [MIT License](LICENSE.txt).
