@@ -4,7 +4,7 @@ Tired of hauling a pack that weighs more than you do? ItemWeightTweaker is here 
 
 ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you carry, vanilla and modded alike. Set a weight for whole categories in Mod Settings, or fine-tune any single item right from the inventory screen. Weights can go as low as 25% of normal, so there is still a reason to think about what you carry. (Unless you turn on Physics Is Optional, which allows 0%.)
 
-![ItemWeightTweaker in game](images/ItemWeightTweakerInGame.jpg)
+![ItemWeightTweaker in game](imgs/ItemWeightTweakerInGame.jpg)
 
 ## Features
 
@@ -21,7 +21,7 @@ ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you
 - Meat, fish and harvested items (hides, guts and so on) are scaled like any other item.
 - A loaded rifle or revolver is scaled together with the rounds inside it.
 
-![Edit Weight popup on the inventory screen](images/ItemWeightTweakerInGame1.jpg)
+![Edit Weight popup on the inventory screen](imgs/ItemWeightTweakerInGame1.jpg)
 
 ### What is never changed
 
@@ -37,7 +37,7 @@ Some items belong to more than one category (sticks, for example, are both Fire 
 
 Open Options > Mod Settings > Item Weight Tweaker.
 
-![Item Weight Tweaker in Mod Settings](images/ItemWeightTweakerSettings.jpg)
+![Item Weight Tweaker in Mod Settings](imgs/ItemWeightTweakerSettings.jpg)
 
 - **Enabled** (default on): when off, every item uses its normal weight and the Edit Weight button is hidden. Your per-item settings are kept.
 - **Physics Is Optional** (default off): lets the weight sliders go all the way to 0%. You know what you did... Turning it on keeps your category values and lets them go down to 0%. Turning it off raises any category below 25% back to 25%. Per-item settings below 25% are kept when you turn it off, but apply as 25% until you turn it back on.
