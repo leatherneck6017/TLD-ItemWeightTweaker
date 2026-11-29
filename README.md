@@ -1,10 +1,10 @@
-# ItemWeightTweaker
+# Item Weight Tweaker
 
 Tired of hauling a pack that weighs more than you do? ItemWeightTweaker is here to help!
 
 ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you carry, vanilla and modded alike. Set a weight for whole categories in Mod Settings, or fine-tune any single item right from the inventory screen. Weights can go as low as 25% of normal, so there is still a reason to think about what you carry. (Unless you turn on Physics Is Optional, which allows 0%.)
 
-![ItemWeightTweaker in game](imgs/ItemWeightTweakerInGame.jpg)
+![Edit Weight popup on the inventory screen](imgs/ItemWeightTweakerInGame.jpg)
 
 ## Features
 
@@ -13,7 +13,7 @@ ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you
 - An **Edit Weight** button on the inventory screen (above the item description) for the selected item. It opens a popup with:
   - a 25-100% slider in 5% steps;
   - the item's normal weight and its new weight;
-  - **Category** (go back to the category setting), **Set to 100%** and **Close** buttons.
+  - **Category** (go back to the category setting; the button shows the category percentage, for example `Category (75%)`), **Set to 100%** and **Close** buttons.
 - A per-item setting always wins over its category setting. The button shows the current percentage when an item is lighter than normal, for example `Edit Weight (60%)`.
 - The inventory total and encumbrance update live while you drag the slider and when you confirm Mod Settings.
 - Per-item settings are global, so they apply to every save.
@@ -21,7 +21,7 @@ ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you
 - Meat, fish and harvested items (hides, guts and so on) are scaled like any other item.
 - A loaded rifle or revolver is scaled together with the rounds inside it.
 
-![Edit Weight popup on the inventory screen](imgs/ItemWeightTweakerInGame1.jpg)
+![HATCHET inspect showing reduced weight](imgs/ItemWeightTweakerInGame1.jpg)
 
 ### What is never changed
 
@@ -42,7 +42,7 @@ Open Options > Mod Settings > Item Weight Tweaker.
 - **Enabled** (default on): when off, every item uses its normal weight and the Edit Weight button is hidden. Your per-item settings are kept.
 - **Physics Is Optional** (default off): lets the weight sliders go all the way to 0%. You know what you did... Turning it on keeps your category values and lets them go down to 0%. Turning it off raises any category below 25% back to 25%. Per-item settings below 25% are kept when you turn it off, but apply as 25% until you turn it back on.
 - **Food**, **First Aid**, **Fire Starting**, **Tools**, **Materials**, **Other** (default 100%): weight of each category as a percentage of normal, from 25% to 100% in 5% steps.
-- **Debug logging** (default off): writes override changes, saves and loads, and inventory total corrections to the MelonLoader log.
+- **Debug logging** (default off): writes override changes, saves of the overrides file, and inventory total corrections to the MelonLoader log.
 
 ### Where settings are stored
 
