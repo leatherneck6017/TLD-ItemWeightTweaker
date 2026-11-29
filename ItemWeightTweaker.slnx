@@ -4,6 +4,8 @@
     <File Path="README.md" />
   </Folder>
   <Folder Name="/Solution Items/imgs/">
+    <File Path="imgs/ItemWeightTweaker-thumbnail-4k.png" />
+    <File Path="imgs/ItemWeightTweaker-thumbnail.png" />
     <File Path="imgs/ItemWeightTweakerInGame.jpg" />
     <File Path="imgs/ItemWeightTweakerInGame1.jpg" />
     <File Path="imgs/ItemWeightTweakerSettings.jpg" />
