@@ -1,5 +1,8 @@
 # Item Weight Tweaker
 
+[![Total Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ItemWeightTweaker/total.svg?label=total%20downloads)](https://github.com/leatherneck6017/TLD-ItemWeightTweaker/releases)
+[![Latest Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ItemWeightTweaker/latest/total.svg?label=latest%20downloads)](https://github.com/leatherneck6017/TLD-ItemWeightTweaker/releases/latest)
+
 Tired of hauling a pack that weighs more than you do? ItemWeightTweaker is here to help!
 
 ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you carry, vanilla and modded alike. Set a weight for whole categories in Mod Settings, or fine-tune any single item right from the inventory screen. Weights can go as low as 25% of normal, so there is still a reason to think about what you carry. (Unless you turn on Physics Is Optional, which allows 0%.)
