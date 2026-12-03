@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using Il2Cpp;
 using Il2CppTLD.Gear;
 using Il2CppTLD.IntBackedUnit;
-using UnityEngine;
 
 namespace ItemWeightTweaker
 {
@@ -37,14 +36,23 @@ namespace ItemWeightTweaker
             internal bool eligible;
             internal string key;
             internal WeightCategory category;
+            internal int factorEpoch;
+            internal float factor;
         }
 
         // Keyed by Unity instance ID, which is unique for the session and never reused.
         private static readonly Dictionary<int, ItemInfo> s_infoCache = new Dictionary<int, ItemInfo>();
 
+        // Bumped when settings or per-item overrides change so cached factors are recomputed
+        // without throwing away eligibility / prefab-name work.
+        private static int s_factorEpoch = 1;
+        // False when nothing would change a weight, so the postfix can return immediately.
+        private static bool s_anyScale;
+
         // Category percentages actually in effect. Copied from Mod Settings on load and on confirm
         // so an inventory total correction can compare the old and new values (see WeightRefresh).
         private static bool s_enabled = true;
+        private static bool s_scaleFoodWeight = false;
         private static readonly int[] s_categoryPercent = new int[7] { 100, 100, 100, 100, 100, 100, 100 };
 
         // One of the three weight methods may call another internally. Only the outermost call
@@ -56,19 +64,24 @@ namespace ItemWeightTweaker
 
         internal static bool Enabled => s_enabled;
 
+        internal static bool ScaleFoodWeight => s_scaleFoodWeight;
+
         internal static void ApplySettingsSnapshot()
         {
             ItemWeightTweakerSettings s = Settings.settings;
             if (s == null)
                 return;
             s_enabled = s.enabled;
+            s_scaleFoodWeight = s.scaleFoodWeight;
             s_cheat = s.physicsIsOptional;
+            InventoryUI.MarkTextDirty();
             s_categoryPercent[(int)WeightCategory.Food] = ClampPercent(s_cheat ? s.foodPercentCheat : s.foodPercent);
             s_categoryPercent[(int)WeightCategory.FirstAid] = ClampPercent(s_cheat ? s.firstAidPercentCheat : s.firstAidPercent);
             s_categoryPercent[(int)WeightCategory.Firestarting] = ClampPercent(s_cheat ? s.firestartingPercentCheat : s.firestartingPercent);
             s_categoryPercent[(int)WeightCategory.Tool] = ClampPercent(s_cheat ? s.toolPercentCheat : s.toolPercent);
             s_categoryPercent[(int)WeightCategory.Material] = ClampPercent(s_cheat ? s.materialPercentCheat : s.materialPercent);
             s_categoryPercent[(int)WeightCategory.Other] = ClampPercent(s_cheat ? s.otherPercentCheat : s.otherPercent);
+            InvalidateFactors();
         }
 
         // Per-item values below 25% are kept in the file even when the cheat is off,
@@ -96,6 +109,30 @@ namespace ItemWeightTweaker
             s_infoCache.Clear();
         }
 
+        // Recompute cached multipliers after a settings or override change.
+        internal static void InvalidateFactors()
+        {
+            s_factorEpoch++;
+            s_anyScale = false;
+            if (!s_enabled)
+                return;
+            if (OverrideStore.Count > 0)
+            {
+                s_anyScale = true;
+                return;
+            }
+            for (int i = 1; i < s_categoryPercent.Length; i++)
+            {
+                if (i == (int)WeightCategory.Food && !s_scaleFoodWeight)
+                    continue;
+                if (s_categoryPercent[i] < MaxPercent)
+                {
+                    s_anyScale = true;
+                    return;
+                }
+            }
+        }
+
         internal static void ResetGuards()
         {
             t_depth = 0;
@@ -113,6 +150,8 @@ namespace ItemWeightTweaker
             info.key = Il2Cpp.Utils.SanitizePrefabName(gi.name);
             info.eligible = IsEligibleUncached(gi);
             info.category = info.eligible ? GetCategoryUncached(gi) : WeightCategory.None;
+            info.factor = FactorFor(info);
+            info.factorEpoch = s_factorEpoch;
 
             // Don't cache before the item has its data; components might not be wired up yet.
             if (gi.GearItemData != null)
@@ -220,16 +259,51 @@ namespace ItemWeightTweaker
             ItemInfo info = GetInfo(gi);
             if (!info.eligible)
                 return MaxPercent;
+            // Food stays at vanilla weight unless SCALE FOOD WEIGHT is on.
+            if (info.category == WeightCategory.Food && !s_scaleFoodWeight)
+                return MaxPercent;
             int percent;
             if (OverrideStore.TryGet(info.key, out percent))
                 return ClampPercent(percent);
             return GetCategoryPercent(info.category);
         }
 
+        private static float FactorFor(ItemInfo info)
+        {
+            if (!s_enabled || info == null || !info.eligible)
+                return MaxFactor;
+            // Food stays at vanilla weight unless SCALE FOOD WEIGHT is on.
+            if (info.category == WeightCategory.Food && !s_scaleFoodWeight)
+                return MaxFactor;
+            int percent;
+            if (OverrideStore.TryGet(info.key, out percent))
+                percent = ClampPercent(percent);
+            else
+                percent = GetCategoryPercent(info.category);
+            float factor = percent / 100f;
+            float min = MinPercent / 100f;
+            if (factor < min)
+                return min;
+            if (factor > MaxFactor)
+                return MaxFactor;
+            return factor;
+        }
+
+        private static float CachedFactor(ItemInfo info)
+        {
+            if (info.factorEpoch != s_factorEpoch)
+            {
+                info.factor = FactorFor(info);
+                info.factorEpoch = s_factorEpoch;
+            }
+            return info.factor;
+        }
+
         internal static float GetFactor(GearItem gi)
         {
-            float factor = GetEffectivePercent(gi) / 100f;
-            return Mathf.Clamp(factor, MinPercent / 100f, MaxFactor);
+            if (!s_enabled || gi == null)
+                return MaxFactor;
+            return CachedFactor(GetInfo(gi));
         }
 
         internal static ItemWeight GetNormalWeight(GearItem gi)
@@ -257,7 +331,8 @@ namespace ItemWeightTweaker
             if (t_depth > 0)
                 return;
             t_depth = 0;
-            if (t_bypass || !s_enabled || gi == null)
+            // Nothing is scaled, so skip the cache lookup and the multiply.
+            if (t_bypass || !s_enabled || !s_anyScale || gi == null)
                 return;
             try
             {

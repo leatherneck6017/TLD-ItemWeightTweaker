@@ -42,6 +42,7 @@ namespace ItemWeightTweaker
                 return;
             s_overrides[key] = percent;
             MarkDirty();
+            WeightScaler.InvalidateFactors();
         }
 
         internal static void Remove(string key)
@@ -49,7 +50,10 @@ namespace ItemWeightTweaker
             if (string.IsNullOrEmpty(key))
                 return;
             if (s_overrides.Remove(key))
+            {
                 MarkDirty();
+                WeightScaler.InvalidateFactors();
+            }
         }
 
         private static void MarkDirty()
@@ -98,6 +102,10 @@ namespace ItemWeightTweaker
             catch (Exception ex)
             {
                 ItemWeightTweakerMod.Warn("Could not read " + path + ": " + ex.Message + ". Starting with no per-item overrides; the file will be replaced on the next change.");
+            }
+            finally
+            {
+                WeightScaler.InvalidateFactors();
             }
         }
 

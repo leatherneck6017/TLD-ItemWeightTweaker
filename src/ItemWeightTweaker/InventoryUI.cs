@@ -33,6 +33,7 @@ namespace ItemWeightTweaker
         private static int s_percent = 100;
         private static int s_categoryPercent = 100;
         private static bool s_hasOverride;
+        private static bool s_foodScalingOff;
         private static string s_key;
 
         private static GUIStyle s_labelStyle;
@@ -77,6 +78,11 @@ namespace ItemWeightTweaker
             s_selectedPtr = gi == null ? IntPtr.Zero : gi.Pointer;
             s_selectedEligible = gi != null && WeightScaler.IsEligible(gi);
             s_key = gi == null ? null : WeightScaler.GetKey(gi);
+            s_textDirty = true;
+        }
+
+        internal static void MarkTextDirty()
+        {
             s_textDirty = true;
         }
 
@@ -196,6 +202,7 @@ namespace ItemWeightTweaker
                 s_categoryPercent = WeightScaler.GetCategoryPercent(category);
                 int overridePercent;
                 s_hasOverride = OverrideStore.TryGet(s_key, out overridePercent);
+                s_foodScalingOff = category == WeightCategory.Food && !WeightScaler.ScaleFoodWeight;
                 s_percent = WeightScaler.GetEffectivePercent(gi);
 
                 ItemWeight normal = WeightScaler.GetNormalWeight(gi);
@@ -207,9 +214,12 @@ namespace ItemWeightTweaker
                 s_title = name;
                 s_normalText = "Normal weight: " + IntBackedUnitExtensions.ToFormattedStringWithUnits(normal, 2u);
                 s_newText = "New weight: " + IntBackedUnitExtensions.ToFormattedStringWithUnits(current, 2u) + "  (" + s_percent + "%)";
-                s_sourceText = s_hasOverride
-                    ? "Item setting (" + WeightScaler.GetCategoryName(category) + " is " + s_categoryPercent + "%)"
-                    : "Using " + WeightScaler.GetCategoryName(category) + " category setting";
+                if (s_foodScalingOff)
+                    s_sourceText = "SCALE FOOD WEIGHT is off (vanilla weight)";
+                else if (s_hasOverride)
+                    s_sourceText = "Item setting (" + WeightScaler.GetCategoryName(category) + " is " + s_categoryPercent + "%)";
+                else
+                    s_sourceText = "Using " + WeightScaler.GetCategoryName(category) + " category setting";
                 s_buttonText = s_percent < WeightScaler.MaxPercent ? "Edit Weight (" + s_percent + "%)" : "Edit Weight";
             }
             catch (Exception ex)
@@ -223,6 +233,8 @@ namespace ItemWeightTweaker
             GearItem gi = s_selected;
             string key = s_key;
             if (gi == null || string.IsNullOrEmpty(key))
+                return;
+            if (WeightScaler.GetCategory(gi) == WeightCategory.Food && !WeightScaler.ScaleFoodWeight)
                 return;
             percent = WeightScaler.ClampPercent(percent);
 
@@ -341,6 +353,8 @@ namespace ItemWeightTweaker
             GUI.Label(new Rect(cx, cy, labelW, lineH), WeightScaler.MinPercent + "%", s_labelStyle);
             GUI.Label(new Rect(cx + cw - labelW, cy, labelW, lineH), WeightScaler.MaxPercent + "%", s_labelStyle);
             Rect sliderRect = new Rect(cx + labelW, cy + 6f * scale, cw - labelW * 2f, 30f * scale);
+            bool oldEnabled = GUI.enabled;
+            GUI.enabled = !s_foodScalingOff;
             float raw = GUI.HorizontalSlider(sliderRect, s_percent, WeightScaler.MinPercent, WeightScaler.MaxPercent);
             int snapped = WeightScaler.ClampPercent(Mathf.RoundToInt(raw / 5f) * 5);
             if (snapped != s_percent)
@@ -351,13 +365,13 @@ namespace ItemWeightTweaker
             float bh = 38f * scale;
             float bw = (cw - gap * 2f) / 3f;
             string categoryLabel = "Category (" + s_categoryPercent + "%)";
-            bool oldEnabled = GUI.enabled;
-            GUI.enabled = s_hasOverride;
+            GUI.enabled = !s_foodScalingOff && s_hasOverride;
             if (GUI.Button(new Rect(cx, cy, bw, bh), categoryLabel, s_buttonStyle))
                 ChangePercent(s_categoryPercent, true);
-            GUI.enabled = oldEnabled;
+            GUI.enabled = !s_foodScalingOff;
             if (GUI.Button(new Rect(cx + bw + gap, cy, bw, bh), "Set to 100%", s_buttonStyle))
                 ChangePercent(WeightScaler.MaxPercent, false);
+            GUI.enabled = oldEnabled;
             if (GUI.Button(new Rect(cx + (bw + gap) * 2f, cy, bw, bh), "Close", s_buttonStyle))
                 ClosePopup();
         }

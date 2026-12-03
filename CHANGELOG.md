@@ -2,6 +2,11 @@
 
 All notable changes to **ItemWeightTweaker** will be documented in this file.
 
+## [Unreleased]
+
+- SCALE FOOD WEIGHT setting (off by default) in its own FOOD section in OPTIONS > MOD SETTINGS > ITEM WEIGHT TWEAKER, with the Food slider under it. When it's off, food items keep their vanilla weight, the Food slider is hidden, and the Food category percentage and any per-item food overrides are ignored. The Edit Weight popup shows that food is at vanilla weight and disables the slider. Lighter food makes survival a lot easier; consider this a cheat.
+- The weight postfix now caches each item's multiplier and skips all work when nothing is scaled, so it costs far less when the game totals inventory weight every frame.
+
 ## [1.0.0] - 26-Nov-26
 
 ### Added

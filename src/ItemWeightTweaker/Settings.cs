@@ -21,12 +21,23 @@ namespace ItemWeightTweaker
         [Description("Lets the weight sliders go all the way to 0%. You know what you did...")]
         public bool physicsIsOptional = false;
 
-        [Section("Category Weight")]
+        [Section("Food")]
+
+        [Name("Scale Food Weight")]
+        [Description("Lighter food makes survival a lot easier. Consider this a cheat.")]
+        public bool scaleFoodWeight = false;
 
         [Name("Food")]
         [Description("Weight of food items, as a percentage of their normal weight. Includes meat and fish. Drinks and other liquids are never changed.")]
         [Slider(25f, 100f, 16, NumberFormat = "{0,3:D}%")]
         public int foodPercent = 100;
+
+        [Name("Food")]
+        [Description("Weight of food items, as a percentage of their normal weight. Includes meat and fish. Drinks and other liquids are never changed.")]
+        [Slider(0f, 100f, 21, NumberFormat = "{0,3:D}%")]
+        public int foodPercentCheat = 100;
+
+        [Section("Category Weight")]
 
         [Name("First Aid")]
         [Description("Weight of first aid items, as a percentage of their normal weight.")]
@@ -55,11 +66,6 @@ namespace ItemWeightTweaker
 
         // Twin sliders with a 0% floor. Only one set is shown at a time, and the values are
         // copied across whenever Physics Is Optional is switched.
-
-        [Name("Food")]
-        [Description("Weight of food items, as a percentage of their normal weight. Includes meat and fish. Drinks and other liquids are never changed.")]
-        [Slider(0f, 100f, 21, NumberFormat = "{0,3:D}%")]
-        public int foodPercentCheat = 100;
 
         [Name("First Aid")]
         [Description("Weight of first aid items, as a percentage of their normal weight.")]
@@ -94,6 +100,13 @@ namespace ItemWeightTweaker
 
         protected override void OnChange(FieldInfo field, object oldValue, object newValue)
         {
+            if (field.Name == nameof(scaleFoodWeight))
+            {
+                RefreshFields();
+                RefreshGUI();
+                return;
+            }
+
             if (field.Name != nameof(physicsIsOptional))
                 return;
 
@@ -138,13 +151,13 @@ namespace ItemWeightTweaker
 
         private void RefreshFields(bool cheat)
         {
-            SetFieldVisible(nameof(foodPercent), !cheat);
+            SetFieldVisible(nameof(foodPercent), scaleFoodWeight && !cheat);
             SetFieldVisible(nameof(firstAidPercent), !cheat);
             SetFieldVisible(nameof(firestartingPercent), !cheat);
             SetFieldVisible(nameof(toolPercent), !cheat);
             SetFieldVisible(nameof(materialPercent), !cheat);
             SetFieldVisible(nameof(otherPercent), !cheat);
-            SetFieldVisible(nameof(foodPercentCheat), cheat);
+            SetFieldVisible(nameof(foodPercentCheat), scaleFoodWeight && cheat);
             SetFieldVisible(nameof(firstAidPercentCheat), cheat);
             SetFieldVisible(nameof(firestartingPercentCheat), cheat);
             SetFieldVisible(nameof(toolPercentCheat), cheat);

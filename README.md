@@ -3,6 +3,8 @@
 [![Total Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ItemWeightTweaker/total.svg?label=total%20downloads)](https://github.com/leatherneck6017/TLD-ItemWeightTweaker/releases)
 [![Latest Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ItemWeightTweaker/latest/total.svg?label=latest%20downloads)](https://github.com/leatherneck6017/TLD-ItemWeightTweaker/releases/latest)
 
+> **Warning:** This mod is highly experimental and may break your saves. Back them up first, and use it at your own risk.
+
 Tired of hauling a pack that weighs more than you do? ItemWeightTweaker is here to help!
 
 ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you carry, vanilla and modded alike. Set a weight for whole categories in Mod Settings, or fine-tune any single item right from the inventory screen. Weights can go as low as 25% of normal, so there is still a reason to think about what you carry. (Unless you turn on Physics Is Optional, which allows 0%.)
@@ -21,7 +23,7 @@ ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you
 - The inventory total and encumbrance update live while you drag the slider and when you confirm Mod Settings.
 - Per-item settings are global, so they apply to every save.
 - The game's stored item weight is never changed. Saves, calories, cooking and harvesting still use the real mass, and turning the mod off restores normal weights straight away.
-- Meat, fish and harvested items (hides, guts and so on) are scaled like any other item.
+- Harvested items (hides, guts and so on) are scaled like any other item. Meat and fish only scale when SCALE FOOD WEIGHT is on.
 - A loaded rifle or revolver is scaled together with the rounds inside it.
 
 ![HATCHET inspect showing reduced weight](imgs/ItemWeightTweakerInGame1.jpg)
@@ -44,7 +46,9 @@ Open Options > Mod Settings > Item Weight Tweaker.
 
 - **Enabled** (default on): when off, every item uses its normal weight and the Edit Weight button is hidden. Your per-item settings are kept.
 - **Physics Is Optional** (default off): lets the weight sliders go all the way to 0%. You know what you did... Turning it on keeps your category values and lets them go down to 0%. Turning it off raises any category below 25% back to 25%. Per-item settings below 25% are kept when you turn it off, but apply as 25% until you turn it back on.
-- **Food**, **First Aid**, **Fire Starting**, **Tools**, **Materials**, **Other** (default 100%): weight of each category as a percentage of normal, from 25% to 100% in 5% steps.
+- **SCALE FOOD WEIGHT** (default off): in its own FOOD section, with the Food slider under it. When off, food items keep their vanilla weight, the Food slider is hidden, and any per-item food overrides are ignored until you turn this on. Lighter food makes survival a lot easier. Consider this a cheat.
+- **Food** (default 100%): weight of food items as a percentage of normal, from 25% to 100% in 5% steps. Only shown when SCALE FOOD WEIGHT is on.
+- **First Aid**, **Fire Starting**, **Tools**, **Materials**, **Other** (default 100%): weight of each category as a percentage of normal, from 25% to 100% in 5% steps.
 - **Debug logging** (default off): writes override changes, saves of the overrides file, and inventory total corrections to the MelonLoader log.
 
 ### Where settings are stored
