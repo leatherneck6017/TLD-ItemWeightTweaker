@@ -58,7 +58,7 @@ Open Options > Mod Settings > Item Weight Tweaker.
 
 ## Requirements
 
-- The Long Dark (tested on v2.60)
+- The Long Dark (tested on v2.61)
 - MelonLoader v0.7.2
 - ModSettings
 
