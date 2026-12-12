@@ -55,7 +55,7 @@ namespace ItemWeightTweaker
         private static bool s_scaleFoodWeight = false;
         private static readonly int[] s_categoryPercent = new int[7] { 100, 100, 100, 100, 100, 100, 100 };
 
-        // One of the three weight methods may call another internally. Only the outermost call
+        // One of the two hooked weight methods may call another internally. Only the outermost call
         // is scaled, so a value is never multiplied twice.
         [ThreadStatic] private static int t_depth;
 
@@ -349,20 +349,8 @@ namespace ItemWeightTweaker
 
     internal static class WeightPatches
     {
-        [HarmonyLib.HarmonyPatch(typeof(GearItem), nameof(GearItem.GetItemWeightKG), new Type[] { typeof(bool) })]
-        internal static class GearItem_GetItemWeightKG_Bool
-        {
-            private static void Prefix()
-            {
-                WeightScaler.Enter();
-            }
-
-            private static void Postfix(GearItem __instance, ref ItemWeight __result)
-            {
-                WeightScaler.Exit(__instance, ref __result);
-            }
-        }
-
+        // GetItemWeightKG(bool) is called every frame and just returns GetItemWeightKG(float, bool),
+        // so only the inner one is hooked. Hooking both doubled the per-call overhead.
         [HarmonyLib.HarmonyPatch(typeof(GearItem), nameof(GearItem.GetSingleItemWeightKG), new Type[] { typeof(bool) })]
         internal static class GearItem_GetSingleItemWeightKG
         {
