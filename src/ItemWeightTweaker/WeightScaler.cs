@@ -349,8 +349,9 @@ namespace ItemWeightTweaker
 
     internal static class WeightPatches
     {
-        // GetItemWeightKG(bool) is called every frame and just returns GetItemWeightKG(float, bool),
-        // so only the inner one is hooked. Hooking both doubled the per-call overhead.
+        // The game calls GetItemWeightKG(bool) hundreds of times a frame, and all it does is call
+        // GetItemWeightKG(float, bool). So we only hook the inner one; hooking both meant every
+        // call paid the hook overhead twice.
         [HarmonyLib.HarmonyPatch(typeof(GearItem), nameof(GearItem.GetSingleItemWeightKG), new Type[] { typeof(bool) })]
         internal static class GearItem_GetSingleItemWeightKG
         {
