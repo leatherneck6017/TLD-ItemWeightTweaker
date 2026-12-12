@@ -15,11 +15,12 @@ ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you
 
 - Scales item weight between 25% and 100% of normal, for vanilla and modded items.
 - Category sliders in Mod Settings: Food, First Aid, Fire Starting, Tools, Materials and Other.
-- An **EDIT WEIGHT** button on the inventory screen, at the bottom of the item picture, for the selected item. It opens a weight editor in the game's own style with:
-  - a 25-100% weight bar you can click or drag (5% steps), plus arrow buttons that step it 5% at a time;
-  - the item's normal weight and its new weight;
-  - **CATEGORY** (go back to the category setting; the button shows the category percentage, for example `CATEGORY (75%)`), **SET TO 100%** and **CLOSE** buttons.
-- A per-item setting always wins over its category setting. The button shows the current percentage when an item is lighter than normal, for example `EDIT WEIGHT (60%)`.
+- A small pencil next to the selected item's condition and weight box on the inventory screen. Click it to open the weight editor above it (click it again to close it). The editor has:
+  - a vertical weight slider from 25% to 100% in 5% steps, with a green marker showing the item's category setting;
+  - the new weight and percentage under the slider, plus whether the item uses its own setting or its category's, and its normal weight;
+  - a red reset icon under the pencil that puts the item back to 100%.
+- Drag the slider onto the green category marker to drop the item's own setting and go back to its category.
+- A per-item setting always wins over its category setting. When an item is lighter than normal, its percentage shows under the pencil, for example `60%`.
 - The inventory total and encumbrance update live while you drag the slider and when you confirm Mod Settings.
 - Per-item settings are global, so they apply to every save.
 - The game's stored item weight is never changed. Saves, calories, cooking and harvesting still use the real mass, and turning the mod off restores normal weights straight away.
@@ -44,7 +45,7 @@ Open Options > Mod Settings > Item Weight Tweaker.
 
 ![Item Weight Tweaker in Mod Settings](imgs/ItemWeightTweakerSettings.jpg)
 
-- **Enabled** (default on): when off, every item uses its normal weight and the EDIT WEIGHT button is hidden. Your per-item settings are kept.
+- **Enabled** (default on): when off, every item uses its normal weight and the pencil is hidden. Your per-item settings are kept.
 - **Physics Is Optional** (default off): lets the weight sliders go all the way to 0%. You know what you did... Turning it on keeps your category values and lets them go down to 0%. Turning it off raises any category below 25% back to 25%. Per-item settings below 25% are kept when you turn it off, but apply as 25% until you turn it back on.
 - **SCALE FOOD WEIGHT** (default off): in its own FOOD section, with the Food slider under it. When off, food items keep their vanilla weight, the Food slider is hidden, and any per-item food overrides are ignored until you turn this on. Lighter food makes survival a lot easier. Consider this a cheat.
 - **Food** (default 100%): weight of food items as a percentage of normal, from 25% to 100% in 5% steps. Only shown when SCALE FOOD WEIGHT is on.
@@ -82,10 +83,8 @@ Open Options > Mod Settings > Item Weight Tweaker.
 ## Credits
 
 - Hinterland Studio for creating this amazing game
-- [Clothing Tweaker 2](https://github.com/HAHAYOUDEAD/ClothingTweaker2) for the idea of an in-inventory edit button
-- Other TLD modders for inspiration and reference materials
-- The TLD Modding Discord server for guidance, testing, and feedback
-- Modding Framework and Libraries: MelonLoader, Harmony (HarmonyLib), Il2CppInterop, and ModSettings
+- [Waltz](https://github.com/HAHAYOUDEAD) for [Clothing Tweaker 2](https://github.com/HAHAYOUDEAD/ClothingTweaker2). The weight editor is based on its edit UI (the pencil, the vertical sliders and the reset icon) and uses its sprites under the MIT License.
+- The TLD Modding Discord for feedback and guidance
 
 ## Building from Source
 
@@ -100,7 +99,7 @@ If you encounter any, please report them on the [GitHub Issues](https://github.c
 
 ## AI Disclaimer
 
-AI tools were consulted during the development of this mod as part of my learning process for exploring The Long Dark's IL2CPP APIs and troubleshooting. All code was tested and verified in-game.
+AI tools were used during development for research and troubleshooting. All code was reviewed and tested in-game.
 
 ## License
 

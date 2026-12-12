@@ -38,6 +38,12 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!--Editor sprites from Waltz's Clothing Tweaker 2 (MIT), embedded in the DLL.-->
+		<EmbeddedResource Include="Resources\*.png" LogicalName="ItemWeightTweaker.Resources.%(Filename)%(Extension)" />
+		<EmbeddedResource Include="Resources\ClothingTweaker2-LICENSE.txt" LogicalName="ItemWeightTweaker.Resources.ClothingTweaker2-LICENSE.txt" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<!--MelonLoader 0.7.2 only loads a Mods subfolder that contains a manifest.json.-->
 		<None Include="manifest.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
