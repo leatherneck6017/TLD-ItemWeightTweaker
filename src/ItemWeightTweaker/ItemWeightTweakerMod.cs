@@ -69,19 +69,7 @@ namespace ItemWeightTweaker
             }
             catch (Exception ex)
             {
-                WarnOnce("ui-tick", "Inventory button update failed: " + ex.Message);
-            }
-        }
-
-        public override void OnGUI()
-        {
-            try
-            {
-                InventoryUI.OnGUI();
-            }
-            catch (Exception ex)
-            {
-                WarnOnce("ui-draw", "Drawing the Edit Weight button failed: " + ex.Message);
+                WarnOnce("ui-tick", "Edit Weight controls update failed: " + ex.Message);
             }
         }
 

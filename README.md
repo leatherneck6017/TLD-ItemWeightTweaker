@@ -9,17 +9,17 @@ Tired of hauling a pack that weighs more than you do? ItemWeightTweaker is here 
 
 ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you carry, vanilla and modded alike. Set a weight for whole categories in Mod Settings, or fine-tune any single item right from the inventory screen. Weights can go as low as 25% of normal, so there is still a reason to think about what you carry. (Unless you turn on Physics Is Optional, which allows 0%.)
 
-![Edit Weight popup on the inventory screen](imgs/ItemWeightTweakerInGame.jpg)
+![Weight editor on the inventory screen](imgs/ItemWeightTweakerInGame.jpg)
 
 ## Features
 
 - Scales item weight between 25% and 100% of normal, for vanilla and modded items.
 - Category sliders in Mod Settings: Food, First Aid, Fire Starting, Tools, Materials and Other.
-- An **Edit Weight** button on the inventory screen (above the item description) for the selected item. It opens a popup with:
-  - a 25-100% slider in 5% steps;
+- An **EDIT WEIGHT** button on the inventory screen, at the bottom of the item picture, for the selected item. It opens a weight editor in the game's own style with:
+  - a 25-100% weight bar you can click or drag (5% steps), plus arrow buttons that step it 5% at a time;
   - the item's normal weight and its new weight;
-  - **Category** (go back to the category setting; the button shows the category percentage, for example `Category (75%)`), **Set to 100%** and **Close** buttons.
-- A per-item setting always wins over its category setting. The button shows the current percentage when an item is lighter than normal, for example `Edit Weight (60%)`.
+  - **CATEGORY** (go back to the category setting; the button shows the category percentage, for example `CATEGORY (75%)`), **SET TO 100%** and **CLOSE** buttons.
+- A per-item setting always wins over its category setting. The button shows the current percentage when an item is lighter than normal, for example `EDIT WEIGHT (60%)`.
 - The inventory total and encumbrance update live while you drag the slider and when you confirm Mod Settings.
 - Per-item settings are global, so they apply to every save.
 - The game's stored item weight is never changed. Saves, calories, cooking and harvesting still use the real mass, and turning the mod off restores normal weights straight away.
@@ -36,7 +36,7 @@ ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you
 
 ### Which category an item uses
 
-Some items belong to more than one category (sticks, for example, are both Fire Starting and Materials). Only one category applies, checked in this order: **Food, First Aid, Fire Starting, Tools, Materials, Other**. The first match wins. The Edit Weight popup shows which category an item is using.
+Some items belong to more than one category (sticks, for example, are both Fire Starting and Materials). Only one category applies, checked in this order: **Food, First Aid, Fire Starting, Tools, Materials, Other**. The first match wins. The weight editor shows which category an item is using.
 
 ## Settings
 
@@ -44,7 +44,7 @@ Open Options > Mod Settings > Item Weight Tweaker.
 
 ![Item Weight Tweaker in Mod Settings](imgs/ItemWeightTweakerSettings.jpg)
 
-- **Enabled** (default on): when off, every item uses its normal weight and the Edit Weight button is hidden. Your per-item settings are kept.
+- **Enabled** (default on): when off, every item uses its normal weight and the EDIT WEIGHT button is hidden. Your per-item settings are kept.
 - **Physics Is Optional** (default off): lets the weight sliders go all the way to 0%. You know what you did... Turning it on keeps your category values and lets them go down to 0%. Turning it off raises any category below 25% back to 25%. Per-item settings below 25% are kept when you turn it off, but apply as 25% until you turn it back on.
 - **SCALE FOOD WEIGHT** (default off): in its own FOOD section, with the Food slider under it. When off, food items keep their vanilla weight, the Food slider is hidden, and any per-item food overrides are ignored until you turn this on. Lighter food makes survival a lot easier. Consider this a cheat.
 - **Food** (default 100%): weight of food items as a percentage of normal, from 25% to 100% in 5% steps. Only shown when SCALE FOOD WEIGHT is on.
@@ -54,7 +54,7 @@ Open Options > Mod Settings > Item Weight Tweaker.
 ### Where settings are stored
 
 - Mod Settings values: `Mods\ItemWeightTweaker\ItemWeightTweaker.json`, created by ModSettings next to the DLL.
-- Per-item weights from the Edit Weight popup: `UserData\ItemWeightTweaker\overrides.json` in your game folder. It is a plain list of item names and percentages, for example `"GEAR_Hatchet": 60`. Delete it to reset every item to its category setting.
+- Per-item weights from the weight editor: `UserData\ItemWeightTweaker\overrides.json` in your game folder. It is a plain list of item names and percentages, for example `"GEAR_Hatchet": 60`. Delete it to reset every item to its category setting.
 
 ## Requirements
 
