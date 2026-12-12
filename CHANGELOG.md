@@ -16,4 +16,5 @@ All notable changes to **ItemWeightTweaker** will be documented in this file.
 - Per-item settings are global (shared by every save) and stored in `UserData\ItemWeightTweaker\overrides.json`.
 - Clothing and accessories (left to Clothing Tweaker 2), liquid, fuel and powder containers, and placeable decorations are never changed.
 - Harvested items (hides, guts and so on) are scaled like any other item, and a loaded rifle or revolver is scaled together with the rounds inside it.
+- Only the game's inner weight getter is hooked. The game calls it hundreds of times a frame, so this keeps the per-frame cost low. Thanks to Digitalzombie for pointing out how often it gets called.
 - Ships as a MelonLoader subfolder mod (`Mods\ItemWeightTweaker\ItemWeightTweaker.dll` plus `manifest.json`).
