@@ -2,7 +2,7 @@
 
 All notable changes to **ItemWeightTweaker** will be documented in this file.
 
-## [1.0.0] - 11-Dec-26
+## [0.9.0] - 12-Dec-26
 
 ### Added
 
