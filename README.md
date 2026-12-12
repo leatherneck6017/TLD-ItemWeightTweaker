@@ -65,8 +65,10 @@ Open Options > Mod Settings > Item Weight Tweaker.
 
 ## Installation
 
-1. Install MelonLoader v0.7.2 for The Long Dark if you have not already.
-2. Install ModSettings if you have not already.
+<details><summary>Instructions</summary>
+
+1. Install MelonLoader v0.7.2 for The Long Dark if you haven't already.
+2. Install ModSettings if you haven't already.
 3. Copy the `ItemWeightTweaker` folder into your game's `Mods` folder (for example, `E:\SteamLibrary\steamapps\common\TheLongDark\Mods`), so it looks like this:
 
    ```
@@ -80,6 +82,8 @@ Open Options > Mod Settings > Item Weight Tweaker.
    MelonLoader only loads a mod in a subfolder when `manifest.json` is next to the DLL, so keep both files together.
 4. Launch the game.
 
+</details>
+
 ## Credits
 
 - Hinterland Studio for creating this amazing game
@@ -88,10 +92,14 @@ Open Options > Mod Settings > Item Weight Tweaker.
 
 ## Building from Source
 
+<details><summary>Instructions</summary>
+
 1. Clone or open the project in Visual Studio / .NET SDK targeting `net6.0`.
 2. Update `TLDPath` in `src/ItemWeightTweaker/ItemWeightTweaker.csproj` to point to your The Long Dark installation directory (currently set to `E:\SteamLibrary\steamapps\common\TheLongDark`).
 3. Build the project so references from `$(TLDPath)\MelonLoader\net6\*.dll` and `$(TLDPath)\MelonLoader\Il2CppAssemblies\*.dll` resolve, along with `$(TLDPath)\Mods\ModSettings.dll`.
 4. On a successful build, `BuildActions.targets` copies `ItemWeightTweaker.dll` and `manifest.json` into `Mods\ItemWeightTweaker\` automatically.
+
+</details>
 
 ## Issues
 
