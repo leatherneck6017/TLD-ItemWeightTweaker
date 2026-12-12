@@ -282,11 +282,11 @@ namespace ItemWeightTweaker
                 s_valueText = IntBackedUnitExtensions.ToFormattedStringWithUnits(current, 2u);
                 s_percentText = s_percent + "%";
                 if (s_foodScalingOff)
-                    s_sourceText = "SCALE FOOD WEIGHT IS OFF";
+                    s_sourceText = "FOOD SCALING\nOFF";
                 else if (s_hasOverride)
                     s_sourceText = "ITEM SETTING";
                 else
-                    s_sourceText = "USING " + WeightScaler.GetCategoryName(category).ToUpperInvariant() + " CATEGORY SETTING";
+                    s_sourceText = WeightScaler.GetCategoryName(category).ToUpperInvariant() + "\nCATEGORY";
                 s_normalText = "NORMAL " + IntBackedUnitExtensions.ToFormattedStringWithUnits(normal, 2u).ToUpperInvariant();
             }
             catch (Exception ex)
@@ -456,7 +456,8 @@ namespace ItemWeightTweaker
 
             s_valueLabel = UguiKit.AddLabel(UguiKit.NewRect("Value", s_editor, new Vector2(200f, 34f)), 28f, UguiKit.LabelColor, true);
             s_percentLabel = UguiKit.AddLabel(UguiKit.NewRect("Percent", s_editor, new Vector2(200f, 24f)), 20f, UguiKit.LabelColor, true);
-            s_sourceLabel = UguiKit.AddLabel(UguiKit.NewRect("Source", s_editor, new Vector2(210f, 20f)), 15f, UguiKit.SmallLabelColor, true);
+            s_sourceLabel = UguiKit.AddLabel(UguiKit.NewRect("Source", s_editor, new Vector2(ColumnWidth, 36f)), 15f, UguiKit.SmallLabelColor, true);
+            s_sourceLabel.enableWordWrapping = true;
             s_normalLabel = UguiKit.AddLabel(UguiKit.NewRect("Normal", s_editor, new Vector2(210f, 20f)), 15f, UguiKit.SmallLabelColor, true);
 
             // the item's percentage under the pencil while the editor is closed, like the old EDIT WEIGHT (60%) button
@@ -493,62 +494,107 @@ namespace ItemWeightTweaker
 
         // ---- placement ----
 
-        // Pencil just right of the item's stats box (condition and weight), top-aligned with it, reset icon under it,
-        // and the editor column directly above the pencil.
+        // Fixed column on the right side of the item area, same for every item:
+        // pencil, reset icon under it, weight icon, fixed-height slider, weight, %, source, normal weight.
+        // Horizontally it's right of the description label's full wrap width (and the stats box), never on the text.
+        // Vertically it runs from just under the item title down to above the ADD TO RADIAL row.
+        private const float ColumnWidth = 120f;
+        private const float SliderLength = 170f;
+
         private static void Layout()
         {
-            s_layoutDirty = false;
             if (s_root == null)
                 return;
             EnsureEventSystem();
 
             float scale = RefHeight / Mathf.Max(1, Screen.height);
-            Vector2 pencil;
+            Rect desc;
+            Rect title;
+            Rect area;
+            bool haveDesc = TryGetWidgetRect(GetPage() != null ? GetPage().m_ItemDescLabel : null, scale, out desc);
+            bool haveTitle = TryGetWidgetRect(GetPage() != null ? GetPage().m_ItemNameLabel : null, scale, out title);
+            bool haveArea = TryGetObjectRect(Panel != null ? Panel.m_ItemDescriptionGameObject : null, scale, out area);
+            if (!haveDesc || !haveTitle)
+            {
+                // widgets not ready yet, try again next frame
+                return;
+            }
+            s_layoutDirty = false;
+
+            // horizontal: past the description's max width and the stats box, inside the item area
+            float leftBound = desc.xMax;
             Rect box;
-            if (TryGetStatsBoxScreenRect(out box))
+            bool haveBox = TryGetStatsBoxRect(scale, out box);
+            if (haveBox)
+                leftBound = Mathf.Max(leftBound, box.xMax);
+            float areaRight = haveArea ? area.xMax : leftBound + ColumnWidth + 40f;
+            float columnLeft = leftBound + 10f;
+            float width = ColumnWidth;
+            if (columnLeft + width > areaRight - 4f)
             {
-                Vector2 topRight = ToCanvas(new Vector2(box.xMax, box.yMax), scale);
-                pencil = new Vector2(topRight.x + 8f + 26f, topRight.y - 26f);
+                // narrow column squeezed into the right margin
+                columnLeft = Mathf.Max(leftBound + 4f, areaRight - 4f - ColumnWidth);
+                width = Mathf.Max(70f, areaRight - 4f - columnLeft);
             }
+            float x = columnLeft + width * 0.5f;
+
+            // vertical: start under the title, end above ADD TO RADIAL (worst case: just above the stats box)
+            float top = title.yMin - 14f;
+            float bottom;
+            Rect radial;
+            if (TryGetRadialRowRect(scale, out radial))
+                bottom = radial.yMax + 16f;
+            else if (haveBox)
+                bottom = box.yMax + 20f;
             else
-            {
-                // Clothing Tweaker's fixed spot in the 16:9 area: 121.5 left of the right edge, 239 below center
-                pencil = new Vector2(960f - 121.5f, -239f);
-            }
-            Place(s_pencil.transform, pencil);
-            Place(s_reset.transform, new Vector2(pencil.x, pencil.y - ButtonSpacing));
+                bottom = top - 470f;
+
+            float pencilY = top - 26f;
+            float resetY = pencilY - ButtonSpacing;
+            float iconY = resetY - 26f - 8f - 48f;
+            float sliderTop = iconY - 48f - 8f;
+
+            // fixed slider length, only shortened if this screen's fixed space really can't fit it
+            float fixedBelow = 8f + 30f + 22f + 36f + 20f;
+            float length = Mathf.Min(SliderLength, Mathf.Max(90f, sliderTop - fixedBelow - bottom));
+            float sliderCenter = sliderTop - length * 0.5f;
+            float valueY = sliderTop - length - 8f - 15f;
+            float percentY = valueY - 15f - 11f;
+            float sourceY = percentY - 11f - 18f;
+            float normalY = sourceY - 18f - 10f;
+
+            Place(s_pencil.transform, new Vector2(x, pencilY));
+            Place(s_reset.transform, new Vector2(x, resetY));
             if (s_badge != null)
-                Place(s_badge.transform, new Vector2(pencil.x, pencil.y - 26f - 12f));
+                Place(s_badge.transform, new Vector2(x, pencilY - 26f - 12f));
 
-            // Stack the column upward from just above the pencil.
-            float bottom = pencil.y + 26f + 10f;
-            float normalY = bottom + 10f;
-            float sourceY = normalY + 20f;
-            float percentY = sourceY + 26f;
-            float valueY = percentY + 28f;
-            float sliderBottom = valueY + 17f + 26f;
-
-            float length = 260f;
-            float descBottom;
-            if (TryGetDescriptionBottom(pencil.x, scale, out descBottom))
-            {
-                // keep the icon below the item description text
-                float room = descBottom - 12f - sliderBottom - 20f - 96f;
-                length = Mathf.Clamp(room, 140f, 260f);
-            }
-            float sliderCenter = sliderBottom + length * 0.5f;
-            float iconY = sliderBottom + length + 20f + 48f;
-
-            s_editor.anchoredPosition = new Vector2(Mathf.Round(pencil.x), 0f);
-            SetLocalY(s_normalLabel != null ? s_normalLabel.rectTransform : null, normalY);
-            SetLocalY(s_sourceLabel != null ? s_sourceLabel.rectTransform : null, sourceY);
-            SetLocalY(s_percentLabel != null ? s_percentLabel.rectTransform : null, percentY);
-            SetLocalY(s_valueLabel != null ? s_valueLabel.rectTransform : null, valueY);
+            s_editor.anchoredPosition = new Vector2(Mathf.Round(x), 0f);
+            SetLocalY(s_icon != null ? s_icon.rectTransform : null, iconY);
             SetSliderLength(s_slider, length, sliderCenter);
             SetSliderLength(s_defaultMarker, length, sliderCenter);
-            SetLocalY(s_icon != null ? s_icon.rectTransform : null, iconY);
+            SetLocalY(s_valueLabel != null ? s_valueLabel.rectTransform : null, valueY);
+            SetLocalY(s_percentLabel != null ? s_percentLabel.rectTransform : null, percentY);
+            SetLocalY(s_sourceLabel != null ? s_sourceLabel.rectTransform : null, sourceY);
+            SetLocalY(s_normalLabel != null ? s_normalLabel.rectTransform : null, normalY);
+            SetLabelWidth(s_sourceLabel, width);
+            SetLabelWidth(s_normalLabel, width);
+            SetLabelWidth(s_valueLabel, width + 20f);
+            SetLabelWidth(s_percentLabel, width);
 
-            ItemWeightTweakerMod.DebugLog("Weight editor layout: pencil " + pencil + ", slider length " + length + " (" + Screen.width + "x" + Screen.height + ").");
+            ItemWeightTweakerMod.DebugLog("Weight editor layout: column x " + x + " width " + width + ", top " + top + ", bottom " + bottom
+                + ", slider " + length + ", desc " + desc + ", title " + title + ", area " + (haveArea ? area.ToString() : "none")
+                + ", stats box " + (haveBox ? box.ToString() : "none") + " (" + Screen.width + "x" + Screen.height + ").");
+        }
+
+        private static ItemDescriptionPage GetPage()
+        {
+            return Panel != null ? Panel.m_ItemDescriptionPage : null;
+        }
+
+        private static void SetLabelWidth(TextMeshProUGUI label, float width)
+        {
+            if (label != null)
+                label.rectTransform.sizeDelta = new Vector2(Mathf.Round(width), label.rectTransform.sizeDelta.y);
         }
 
         private static void SetSliderLength(Slider slider, float length, float centerY)
@@ -581,26 +627,90 @@ namespace ItemWeightTweaker
             return new Vector2((screen.x - Screen.width * 0.5f) * scale, (screen.y - Screen.height * 0.5f) * scale);
         }
 
-        // The dark rounded box with the item's condition and weight: the smallest sprite in the item description
-        // that contains the weight label and is clearly wider than it.
-        private static bool TryGetStatsBoxScreenRect(out Rect rect)
+        private static bool TryGetWidgetRect(UIWidget widget, float scale, out Rect rect)
         {
             rect = default;
             try
             {
-                ItemDescriptionPage page = Panel != null ? Panel.m_ItemDescriptionPage : null;
+                if (widget == null)
+                    return false;
+                Camera cam = NGUITools.FindCameraForLayer(widget.gameObject.layer);
+                Rect screen;
+                if (cam == null || !TryGetScreenRect(widget, cam, out screen))
+                    return false;
+                Vector2 min = ToCanvas(screen.min, scale);
+                Vector2 max = ToCanvas(screen.max, scale);
+                rect = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                ItemWeightTweakerMod.DebugWarnOnce("widget-rect", "Could not measure an inventory label: " + ex.Message);
+                return false;
+            }
+        }
+
+        private static bool TryGetObjectRect(GameObject go, float scale, out Rect rect)
+        {
+            rect = default;
+            try
+            {
+                if (go == null || !go.activeInHierarchy)
+                    return false;
+                Camera cam = NGUITools.FindCameraForLayer(go.layer);
+                if (cam == null)
+                    return false;
+                Bounds b = NGUIMath.CalculateAbsoluteWidgetBounds(go.transform);
+                Vector3 a = cam.WorldToScreenPoint(b.min);
+                Vector3 c = cam.WorldToScreenPoint(b.max);
+                Vector2 min = ToCanvas(new Vector2(Mathf.Min(a.x, c.x), Mathf.Min(a.y, c.y)), scale);
+                Vector2 max = ToCanvas(new Vector2(Mathf.Max(a.x, c.x), Mathf.Max(a.y, c.y)), scale);
+                rect = Rect.MinMaxRect(min.x, min.y, max.x, max.y);
+                return rect.width > 20f && rect.height > 20f;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        // ADD TO RADIAL row, only when it's shown for this item; its position is the same whenever it's shown.
+        private static bool TryGetRadialRowRect(float scale, out Rect rect)
+        {
+            rect = default;
+            ItemDescriptionPage page = GetPage();
+            if (page == null)
+                return false;
+            // include it while hidden so tools without the row get the same bottom as items that show it
+            GameObject fav = page.m_FavoriteObject;
+            if (fav != null && TryGetWidgetRect(fav.GetComponent<UIWidget>(), scale, out rect))
+                return true;
+            if (fav != null)
+            {
+                foreach (UIWidget w in fav.GetComponentsInChildren<UIWidget>(true))
+                {
+                    if (TryGetWidgetRect(w, scale, out rect))
+                        return true;
+                }
+            }
+            return TryGetWidgetRect(page.m_FavoriteLabel, scale, out rect);
+        }
+
+        // The dark rounded box with the item's condition and weight: the smallest sprite in the item description
+        // that contains the weight label and is clearly wider than it.
+        private static bool TryGetStatsBoxRect(float scale, out Rect rect)
+        {
+            rect = default;
+            try
+            {
+                ItemDescriptionPage page = GetPage();
                 if (page == null)
                     return false;
                 UIWidget label = page.m_ItemWeightLabel;
                 if (label == null || !label.gameObject.activeInHierarchy)
                     label = page.m_ItemConditionLabel;
-                if (label == null || !label.gameObject.activeInHierarchy)
-                    return false;
-                Camera cam = NGUITools.FindCameraForLayer(label.gameObject.layer);
-                if (cam == null)
-                    return false;
                 Rect labelRect;
-                if (!TryGetScreenRect(label, cam, out labelRect))
+                if (!TryGetWidgetRect(label, scale, out labelRect))
                     return false;
 
                 Rect best = default;
@@ -610,66 +720,28 @@ namespace ItemWeightTweaker
                     if (sprite == null || !sprite.enabled || sprite.alpha <= 0.01f)
                         continue;
                     Rect r;
-                    if (!TryGetScreenRect(sprite, cam, out r))
+                    if (!TryGetWidgetRect(sprite, scale, out r))
                         continue;
-                    if (!r.Contains(labelRect.center) || r.width < labelRect.width * 2f || r.height > Screen.height * 0.3f)
+                    if (!r.Contains(labelRect.center) || r.width < labelRect.width * 2f || r.height > 1080f * 0.3f)
                         continue;
-                    float area = r.width * r.height;
-                    if (area < bestArea)
+                    float a = r.width * r.height;
+                    if (a < bestArea)
                     {
-                        bestArea = area;
+                        bestArea = a;
                         best = r;
                     }
                 }
-                if (bestArea < float.MaxValue)
-                {
-                    rect = best;
-                    return true;
-                }
-
-                // no box sprite found: use the condition and weight labels themselves
-                Rect other;
-                UIWidget condition = page.m_ItemConditionLabel;
-                if (condition != null && condition.gameObject.activeInHierarchy && TryGetScreenRect(condition, cam, out other))
-                    labelRect = Rect.MinMaxRect(Mathf.Min(labelRect.xMin, other.xMin), Mathf.Min(labelRect.yMin, other.yMin), Mathf.Max(labelRect.xMax, other.xMax), Mathf.Max(labelRect.yMax, other.yMax));
-                float pad = labelRect.height * 0.5f;
-                rect = Rect.MinMaxRect(labelRect.xMin - pad, labelRect.yMin - pad, labelRect.xMax + pad, labelRect.yMax + pad);
+                if (bestArea == float.MaxValue)
+                    return false;
+                rect = best;
                 return true;
             }
             catch (Exception ex)
             {
-                ItemWeightTweakerMod.DebugWarnOnce("stats-box", "Could not find the item's stats box, using a fixed spot: " + ex.Message);
+                ItemWeightTweakerMod.DebugWarnOnce("stats-box", "Could not find the item's stats box: " + ex.Message);
                 return false;
             }
         }
-
-        // Bottom of the item description text, if it reaches over the editor column.
-        private static bool TryGetDescriptionBottom(float columnX, float scale, out float bottom)
-        {
-            bottom = 0f;
-            try
-            {
-                ItemDescriptionPage page = Panel != null ? Panel.m_ItemDescriptionPage : null;
-                UILabel desc = page != null ? page.m_ItemDescLabel : null;
-                if (desc == null || !desc.gameObject.activeInHierarchy)
-                    return false;
-                Camera cam = NGUITools.FindCameraForLayer(desc.gameObject.layer);
-                Rect r;
-                if (cam == null || !TryGetScreenRect(desc, cam, out r))
-                    return false;
-                Vector2 min = ToCanvas(r.min, scale);
-                Vector2 max = ToCanvas(r.max, scale);
-                if (max.x < columnX - 110f || min.x > columnX + 110f)
-                    return false;
-                bottom = min.y;
-                return true;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
         private static bool TryGetScreenRect(UIWidget widget, Camera cam, out Rect rect)
         {
             rect = default;
