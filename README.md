@@ -5,9 +5,9 @@
 
 > **Warning:** This mod is highly experimental and may break your saves. Back them up first, and use it at your own risk.
 
-Tired of hauling a pack that weighs more than you do? ItemWeightTweaker is here to help!
+Tired of hauling a pack that weighs more than you do? Item Weight Tweaker is here to help!
 
-ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you carry, vanilla and modded alike. Set a weight for whole categories in Mod Settings, or fine-tune any single item right from the inventory screen. Weights can go as low as 25% of normal, so there is still a reason to think about what you carry. (Unless you turn on Physics Is Optional, which allows 0%.)
+Item Weight Tweaker is a mod for The Long Dark that lets you lighten the items you carry, vanilla and modded alike. Set a weight for whole categories in Mod Settings, or fine-tune any single item right from the inventory screen. Weights can go as low as 25% of normal, so there is still a reason to think about what you carry. (Unless you turn on Physics Is Optional, which allows 0%.)
 
 ![Weight editor on the inventory screen](imgs/ItemWeightTweakerInGame.jpg)
 
