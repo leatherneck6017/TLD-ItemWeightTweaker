@@ -35,7 +35,6 @@ namespace ItemWeightTweaker
         private static int s_percent = 100;
         private static int s_categoryPercent = 100;
         private static bool s_hasOverride;
-        private static bool s_foodScalingOff;
         private static string s_key;
 
         // uGUI objects, created once per session and reused.
@@ -85,6 +84,14 @@ namespace ItemWeightTweaker
                 SetSelected(selected);
         }
 
+        // Food counts as ineligible while SCALE FOOD WEIGHT is off, so it gets no pencil or editor, like liquids.
+        private static bool IsShownFor(GearItem gi)
+        {
+            if (gi == null || !WeightScaler.IsEligible(gi))
+                return false;
+            return WeightScaler.ScaleFoodWeight || WeightScaler.GetCategory(gi) != WeightCategory.Food;
+        }
+
         private static void SetSelected(GearItem gi)
         {
             // The editor stays open when you click another item; save the previous change first.
@@ -92,7 +99,7 @@ namespace ItemWeightTweaker
                 OverrideStore.SaveIfDirty();
             s_selected = gi;
             s_selectedPtr = gi == null ? IntPtr.Zero : gi.Pointer;
-            s_selectedEligible = gi != null && WeightScaler.IsEligible(gi);
+            s_selectedEligible = IsShownFor(gi);
             s_key = gi == null ? null : WeightScaler.GetKey(gi);
             s_textDirty = true;
             s_layoutDirty = true;
@@ -147,8 +154,12 @@ namespace ItemWeightTweaker
                 return;
             }
 
-            // Clothing, bottles, etc.: hide everything but leave the editor "open" so it comes back
-            // on the next eligible item.
+            // Settings can change while the inventory is open, for example SCALE FOOD WEIGHT.
+            if (s_selected != null && s_textDirty)
+                s_selectedEligible = IsShownFor(s_selected);
+
+            // Clothing, bottles, food with SCALE FOOD WEIGHT off, etc.: hide everything but leave the editor
+            // "open" so it comes back on the next eligible item.
             if (s_selected == null || !s_selectedEligible)
             {
                 HideAll();
@@ -255,8 +266,6 @@ namespace ItemWeightTweaker
         // Back to 100% (normal weight). On an item whose category is already 100% this just clears its own setting.
         private static void OnReset()
         {
-            if (s_foodScalingOff)
-                return;
             GameAudioManager.PlayGUIButtonClick();
             ChangePercent(WeightScaler.MaxPercent);
         }
@@ -273,7 +282,6 @@ namespace ItemWeightTweaker
                 s_categoryPercent = WeightScaler.GetCategoryPercent(category);
                 int overridePercent;
                 s_hasOverride = OverrideStore.TryGet(s_key, out overridePercent);
-                s_foodScalingOff = category == WeightCategory.Food && !WeightScaler.ScaleFoodWeight;
                 s_percent = WeightScaler.GetEffectivePercent(gi);
 
                 ItemWeight normal = WeightScaler.GetNormalWeight(gi);
@@ -281,9 +289,7 @@ namespace ItemWeightTweaker
 
                 s_valueText = IntBackedUnitExtensions.ToFormattedStringWithUnits(current, 2u);
                 s_percentText = s_percent + "%";
-                if (s_foodScalingOff)
-                    s_sourceText = "FOOD SCALING\nOFF";
-                else if (s_hasOverride)
+                if (s_hasOverride)
                     s_sourceText = "ITEM SETTING";
                 else
                     s_sourceText = WeightScaler.GetCategoryName(category).ToUpperInvariant() + "\nCATEGORY";
@@ -322,24 +328,19 @@ namespace ItemWeightTweaker
                     s_slider.minValue = 0f;
                     s_slider.maxValue = steps;
                     s_slider.SetValueWithoutNotify(ToStep(s_percent, min));
-                    s_slider.interactable = !s_foodScalingOff;
-                    UguiKit.SetHandleColor(s_slider, !s_hasOverride || s_foodScalingOff);
+                    UguiKit.SetHandleColor(s_slider, !s_hasOverride);
                 }
                 if (s_defaultMarker != null)
                 {
                     s_defaultMarker.minValue = 0f;
                     s_defaultMarker.maxValue = steps;
-                    s_defaultMarker.SetValueWithoutNotify(ToStep(s_foodScalingOff ? max : s_categoryPercent, min));
+                    s_defaultMarker.SetValueWithoutNotify(ToStep(s_categoryPercent, min));
                 }
             }
             finally
             {
                 s_suppressSlider = false;
             }
-            if (s_icon != null)
-                s_icon.color = s_foodScalingOff ? new Color(UguiKit.Green.r, UguiKit.Green.g, UguiKit.Green.b, 0.4f) : UguiKit.Green;
-            if (s_reset != null)
-                s_reset.interactable = !s_foodScalingOff;
         }
 
         private static float ToStep(int percent, int min)
@@ -386,7 +387,7 @@ namespace ItemWeightTweaker
 
         private static void OnSliderChanged(float value)
         {
-            if (s_suppressSlider || s_slider == null || s_foodScalingOff)
+            if (s_suppressSlider || s_slider == null)
                 return;
             int percent = WeightScaler.ClampPercent(WeightScaler.MinPercent + Mathf.RoundToInt(value) * StepPercent);
             if (percent == s_percent)

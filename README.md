@@ -15,7 +15,7 @@ ItemWeightTweaker is a mod for The Long Dark that lets you lighten the items you
 
 - Scales item weight between 25% and 100% of normal, for vanilla and modded items.
 - Category sliders in Mod Settings: Food, First Aid, Fire Starting, Tools, Materials and Other.
-- A small pencil next to the selected item's condition and weight box on the inventory screen. Click it to open the weight editor above it (click it again to close it). The editor has:
+- A small pencil at the top right of the item area on the inventory screen. Click it to open the weight editor below it (click it again to close it). The editor has:
   - a vertical weight slider from 25% to 100% in 5% steps, with a green marker showing the item's category setting;
   - the new weight and percentage under the slider, plus whether the item uses its own setting or its category's, and its normal weight;
   - a red reset icon under the pencil that puts the item back to 100%.
@@ -47,7 +47,7 @@ Open Options > Mod Settings > Item Weight Tweaker.
 
 - **Enabled** (default on): when off, every item uses its normal weight and the pencil is hidden. Your per-item settings are kept.
 - **Physics Is Optional** (default off): lets the weight sliders go all the way to 0%. You know what you did... Turning it on keeps your category values and lets them go down to 0%. Turning it off raises any category below 25% back to 25%. Per-item settings below 25% are kept when you turn it off, but apply as 25% until you turn it back on.
-- **SCALE FOOD WEIGHT** (default off): in its own FOOD section, with the Food slider under it. When off, food items keep their vanilla weight, the Food slider is hidden, and any per-item food overrides are ignored until you turn this on. Lighter food makes survival a lot easier. Consider this a cheat.
+- **SCALE FOOD WEIGHT** (default off): in its own FOOD section, with the Food slider under it. When off, food items keep their vanilla weight, the Food slider is hidden, and any per-item food overrides are ignored until you turn this on. Food items don't show the pencil or the weight editor either. Lighter food makes survival a lot easier. Consider this a cheat.
 - **Food** (default 100%): weight of food items as a percentage of normal, from 25% to 100% in 5% steps. Only shown when SCALE FOOD WEIGHT is on.
 - **First Aid**, **Fire Starting**, **Tools**, **Materials**, **Other** (default 100%): weight of each category as a percentage of normal, from 25% to 100% in 5% steps.
 - **Debug logging** (default off): writes override changes, saves of the overrides file, and inventory total corrections to the MelonLoader log.
