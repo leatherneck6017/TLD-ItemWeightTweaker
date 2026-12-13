@@ -178,6 +178,9 @@ namespace ItemWeightTweaker
 
         public static void OnLoad()
         {
+            string dir = Path.Combine(MelonLoader.Utils.MelonEnvironment.ModsDirectory, "ItemWeightTweaker");
+            // ModSettings can't write the default file if the folder isn't there (e.g. the dll was dropped loose in Mods)
+            Directory.CreateDirectory(dir);
             settings = new ItemWeightTweakerSettings();
             settings.AddToModSettings("Item Weight Tweaker");
             settings.RefreshFields();
