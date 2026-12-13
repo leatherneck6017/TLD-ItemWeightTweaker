@@ -2,6 +2,12 @@
 
 All notable changes to **ItemWeightTweaker** will be documented in this file.
 
+## [0.9.1] - 13-Dec-26
+
+### Fixed
+
+- The mod no longer fails to load when the `Mods\ItemWeightTweaker` folder is missing. It now creates the folder before writing its settings file.
+
 ## [0.9.0] - 12-Dec-26
 
 ### Added
