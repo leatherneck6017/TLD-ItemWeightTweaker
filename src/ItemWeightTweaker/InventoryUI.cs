@@ -110,9 +110,10 @@ namespace ItemWeightTweaker
             s_textDirty = true;
         }
 
-        internal static void OnSceneChange()
+        internal static void OnSceneChange(string sceneName)
         {
             s_popupOpen = false;
+            s_prebuildPending = IsGameplayScene(sceneName);
             Panel = null;
             s_selected = null;
             s_selectedPtr = IntPtr.Zero;
@@ -122,6 +123,9 @@ namespace ItemWeightTweaker
 
         internal static void Tick()
         {
+            if (s_prebuildPending)
+                TryPrebuild();
+
             if (Panel == null)
             {
                 HideAll();
@@ -397,6 +401,55 @@ namespace ItemWeightTweaker
         }
 
         // ---- building ----
+
+        // The canvas is DontDestroyOnLoad, so once it's built it survives scene changes.
+        private static bool s_prebuildPending;
+        private static float s_nextFontCheckAt;
+
+        private static bool IsGameplayScene(string sceneName)
+        {
+            if (string.IsNullOrEmpty(sceneName) || sceneName == "Boot" || sceneName == "Empty")
+                return false;
+            return !sceneName.StartsWith("MainMenu", StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Builds the hidden editor once the gameplay scene's inventory panel and font are ready,
+        // so the first inventory open doesn't pay for it.
+        private static void TryPrebuild()
+        {
+            if (s_root != null)
+            {
+                s_prebuildPending = false;
+                return;
+            }
+            try
+            {
+                if (GameManager.IsMainMenuActive() || InterfaceManager.IsPanelLoadingEnabledOrLoading())
+                    return;
+                Panel_Inventory panel;
+                if (!InterfaceManager.TryGetPanel<Panel_Inventory>(out panel) || panel == null)
+                    return;
+                // Without the game font the labels would keep TMP's default, so wait for it. The lookup can
+                // fall back to scanning loaded fonts, so only retry it now and then.
+                if (Time.unscaledTime < s_nextFontCheckAt)
+                    return;
+                if (UguiKit.GameFont() == null)
+                {
+                    s_nextFontCheckAt = Time.unscaledTime + 1f;
+                    return;
+                }
+            }
+            catch (Exception)
+            {
+                return;
+            }
+            if (EnsureBuilt())
+            {
+                s_prebuildPending = false;
+                HideAll();
+                ItemWeightTweakerMod.DebugLog("Weight editor prebuilt after scene load.");
+            }
+        }
 
         private static bool EnsureBuilt()
         {

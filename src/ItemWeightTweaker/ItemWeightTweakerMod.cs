@@ -56,7 +56,7 @@ namespace ItemWeightTweaker
         {
             // Instance IDs aren't reused; this just keeps the lookup cache from growing forever.
             WeightScaler.ClearCache();
-            InventoryUI.OnSceneChange();
+            InventoryUI.OnSceneChange(sceneName);
         }
 
         public override void OnUpdate()

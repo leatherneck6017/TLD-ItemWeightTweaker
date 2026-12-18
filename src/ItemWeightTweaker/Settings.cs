@@ -14,7 +14,7 @@ namespace ItemWeightTweaker
         [Section("General")]
 
         [Name("Enabled")]
-        [Description("When off, every item uses its normal weight and the Edit Weight button is hidden. Your per-item settings are kept and come back when you turn this on again.")]
+        [Description("When off, every item uses its normal weight and the weight editor pencil icon is hidden. Your per-item settings are kept and come back when you turn this on again.")]
         public bool enabled = true;
 
         [Name("Physics Is Optional")]

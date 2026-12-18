@@ -3,7 +3,7 @@
 [![Total Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ItemWeightTweaker/total.svg?label=total%20downloads)](https://github.com/leatherneck6017/TLD-ItemWeightTweaker/releases)
 [![Latest Downloads](https://img.shields.io/github/downloads/leatherneck6017/TLD-ItemWeightTweaker/latest/total.svg?label=latest%20downloads)](https://github.com/leatherneck6017/TLD-ItemWeightTweaker/releases/latest)
 
-> **Warning:** This mod is highly experimental and may break your saves. Back them up first, and use it at your own risk.
+> **Note:** As with any mod that changes item data, it's a good idea to back up your saves before installing.
 
 Tired of hauling a pack that weighs more than you do? Item Weight Tweaker is here to help!
 

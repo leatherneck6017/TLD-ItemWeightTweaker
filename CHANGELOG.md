@@ -2,6 +2,13 @@
 
 All notable changes to **ItemWeightTweaker** will be documented in this file.
 
+## [1.0.0] - 18-Dec-26
+
+### Changed
+
+- Item Weight Tweaker is out of beta.
+- The weight editor on the inventory screen is now built ahead of time when a gameplay scene loads, instead of the first time you open the inventory. That removes the small hitch the first inventory open used to have.
+
 ## [0.9.1] - 13-Dec-26
 
 ### Fixed
